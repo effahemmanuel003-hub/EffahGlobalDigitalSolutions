@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 100px;
+}
+
+/* ============================================================
+   ADMIN DASHBOARD (new Tailwind-based UI helpers)
+   ============================================================ */
+.admin-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.admin-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+}
+.admin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ============================================================
+   80mm THERMAL RECEIPT PRINTING
+   ============================================================ */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #print-area,
+  #print-area * {
+    visibility: visible;
+  }
+  #print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 80mm;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    color: #000;
+  }
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+}
+
+/* Receipt / quote live preview (mirrors the 80mm print output) */
+.receipt-preview {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 12px;
+  width: 80mm;
+  max-width: 100%;
+  color: #000;
+  background: #fff;
+  padding: 10px;
+  margin: 0 auto;
+  border-radius: 4px;
+}
+.receipt-preview table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.receipt-preview th,
+.receipt-preview td {
+  text-align: left;
+  padding: 2px 0;
+  vertical-align: top;
+}
+.receipt-preview .r {
+  text-align: right;
+}
+.receipt-preview .center {
+  text-align: center;
+}
+.receipt-preview .divider {
+  border-top: 1px dashed #000;
+  margin: 6px 0;
+}
+.receipt-preview h2 {
+  font-size: 15px;
+  margin: 2px 0;
+}
+.receipt-preview .small {
+  font-size: 10px;
+}
+.receipt-preview .big {
+  font-size: 14px;
+  font-weight: bold;
+}

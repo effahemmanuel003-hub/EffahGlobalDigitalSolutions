@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  username  String   @unique
+  password  String
+  role      String   @default("worker") // "admin" | "worker"
+  createdAt DateTime @default(now())
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  email     String?
+  service   String?
+  message   String
+  status    String   @default("new") // "new" | "read" | "archived"
+  createdAt DateTime @default(now())
+}
+
+model Project {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  title        String
+  type         String
+  status       String   @default("live") // "live" | "progress"
+  description  String
+  preview      String?
+  previewClass String   @default("preview-blue")
+  screens      String   @default("[]") // JSON string
+  order        Int      @default(0)
+  createdAt    DateTime @default(now())
+}
+
+model Setting {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String @default("{}") // JSON string
+}
+
+model Document {
+  id        String   @id @default(cuid())
+  kind      String // "receipt" | "quote"
+  number    String
+  data      String   @default("{}") // JSON string
+  createdAt DateTime @default(now())
+}

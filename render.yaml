@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: effah-global-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install && npx prisma generate
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: NOTIFY_EMAIL
+        sync: false
+      - key: TEXTMEBOT_API_KEY
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
