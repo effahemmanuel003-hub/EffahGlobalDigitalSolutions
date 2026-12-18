@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
 export default function AdminLogin() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const isWorker = searchParams.get('role') === 'worker';
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -34,9 +36,11 @@ export default function AdminLogin() {
         <div className="flex flex-col items-center mb-8">
           <img src="/logo.svg" alt="Effah Global logo" width={72} height={72} />
           <h1 className="font-display font-extrabold text-2xl mt-4 text-white">
-            Effah Global Admin
+            {isWorker ? 'Worker Login' : 'Admin Login'}
           </h1>
-          <p className="text-muted text-sm mt-1">Sign in to manage your website</p>
+          <p className="text-muted text-sm mt-1">
+            {isWorker ? 'Sign in to access the worker dashboard' : 'Sign in to manage your website'}
+          </p>
         </div>
 
         <form

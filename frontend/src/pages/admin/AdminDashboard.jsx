@@ -11,7 +11,7 @@ import ContentManager from '../../admin/ContentManager';
 import Workers from '../../admin/Workers';
 import Settings from '../../admin/Settings';
 
-const NAV = [
+const NAV_ITEMS = [
   { to: '/admin/inbox', label: 'Inbox', icon: '✉' },
   { to: '/admin/documents', label: 'Documents', icon: '▤' },
   { to: '/admin/portfolio', label: 'Portfolio', icon: '◫' },
@@ -37,6 +37,9 @@ export default function AdminDashboard() {
   }
   if (!user) return null;
 
+  const isAdmin = user.role === 'admin';
+  const navItems = isAdmin ? NAV_ITEMS : NAV_ITEMS.filter((n) => n.to === '/admin/inbox');
+
   function handleLogout() {
     logout();
     navigate('/admin/login', { replace: true });
@@ -51,12 +54,14 @@ export default function AdminDashboard() {
             <div className="font-display font-extrabold text-white text-sm leading-tight">
               Effah Global
             </div>
-            <div className="text-[10px] text-muted uppercase tracking-widest">Admin Panel</div>
+            <div className="text-[10px] text-muted uppercase tracking-widest">
+              {isAdmin ? 'Admin Panel' : 'Worker Panel'}
+            </div>
           </div>
         </div>
 
         <nav className="flex-1 p-3 space-y-1 admin-scroll overflow-y-auto">
-          {NAV.map((item) => (
+          {navItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -98,14 +103,19 @@ export default function AdminDashboard() {
           <Routes>
             <Route index element={<Navigate to="/admin/inbox" replace />} />
             <Route path="inbox" element={<Inbox />} />
-            <Route path="documents" element={<Documents />} />
-            <Route path="documents/receipt" element={<ReceiptGenerator />} />
-            <Route path="documents/quote" element={<QuoteGenerator />} />
-            <Route path="documents/personal" element={<PersonalReceipt />} />
-            <Route path="portfolio" element={<PortfolioManager />} />
-            <Route path="content" element={<ContentManager />} />
-            <Route path="workers" element={<Workers />} />
-            <Route path="settings" element={<Settings />} />
+            {isAdmin && (
+              <>
+                <Route path="documents" element={<Documents />} />
+                <Route path="documents/receipt" element={<ReceiptGenerator />} />
+                <Route path="documents/quote" element={<QuoteGenerator />} />
+                <Route path="documents/personal" element={<PersonalReceipt />} />
+                <Route path="portfolio" element={<PortfolioManager />} />
+                <Route path="content" element={<ContentManager />} />
+                <Route path="workers" element={<Workers />} />
+                <Route path="settings" element={<Settings />} />
+              </>
+            )}
+            <Route path="*" element={<Navigate to="/admin/inbox" replace />} />
           </Routes>
         </main>
       </div>

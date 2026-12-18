@@ -96,6 +96,7 @@ export default function Navbar() {
             {adminOpen && (
               <div className="admin-menu-dropdown" id="adminMenuDropdown">
                 <Link to="/admin/login">Admin Login</Link>
+                <Link to="/admin/login?role=worker">Worker Login</Link>
               </div>
             )}
           </div>
