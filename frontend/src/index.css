@@ -68,7 +68,7 @@ html {
 .receipt-preview .logo {
   margin-bottom: 6px;
 }
-.receipt-preview .logo svg {
+.receipt-preview .logo img {
   display: inline-block;
 }
 .receipt-preview .brand {

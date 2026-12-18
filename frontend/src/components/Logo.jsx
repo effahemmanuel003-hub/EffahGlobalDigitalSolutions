@@ -2,7 +2,7 @@ export default function Logo({ size = 45, withText = true, href = '#home' }) {
   return (
     <a href={href} className="brand" aria-label="Effah Global home">
       <img
-        src="/logo.svg"
+        src="/logo.jpeg"
         alt="Effah Global Digital Solutions logo"
         width={size}
         height={size}

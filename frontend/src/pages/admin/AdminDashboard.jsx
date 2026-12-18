@@ -49,7 +49,7 @@ export default function AdminDashboard() {
     <div className="flex min-h-screen bg-bg text-text">
       <aside className="w-64 shrink-0 bg-[#0b1830] border-r border-white/10 flex flex-col sticky top-0 h-screen">
         <div className="p-5 border-b border-white/10 flex items-center gap-3">
-          <img src="/logo.svg" alt="logo" width={40} height={40} />
+          <img src="/logo.jpeg" alt="logo" width={40} height={40} />
           <div>
             <div className="font-display font-extrabold text-white text-sm leading-tight">
               Effah Global

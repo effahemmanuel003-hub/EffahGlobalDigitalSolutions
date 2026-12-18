@@ -13,7 +13,7 @@ export default function About() {
           <div className="about-panel">
             <div className="about-logo" style={{ background: 'transparent', boxShadow: 'none' }}>
               <img
-                src="/logo.svg"
+                src="/logo.jpeg"
                 alt="Effah Global Digital Solutions logo"
                 width={100}
                 height={100}

@@ -57,8 +57,9 @@ function esc(s) {
   );
 }
 
-const LOGO_SVG =
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="64" height="64"><defs><linearGradient id="eg-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#132645"/><stop offset="1" stop-color="#081225"/></linearGradient><linearGradient id="eg-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8d68a"/><stop offset="1" stop-color="#efb94f"/></linearGradient></defs><rect x="4" y="4" width="120" height="120" rx="30" fill="url(#eg-bg)" stroke="#22406b" stroke-width="2.5"/><path d="M86 18h24v24" fill="none" stroke="#22d3a6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="86" cy="18" r="3.8" fill="#22d3a6"/><circle cx="110" cy="42" r="3.8" fill="#22d3a6"/><text x="61" y="80" text-anchor="middle" font-family="Arial, sans-serif" font-size="56" font-weight="800" fill="url(#eg-gold)" letter-spacing="-4">EG</text></svg>';
+function logoImg() {
+  return `<img src="${window.location.origin}/logo.jpeg" width="64" height="64" alt="Effah Global logo" style="object-fit: contain" />`;
+}
 
 // Header lines (plain text) — real name first, then "Doing Business As", then company.
 function headerLines(b) {
@@ -82,7 +83,7 @@ function headerHtml(b) {
       return `<div>${esc(l)}</div>`;
     })
     .join('');
-  return `<div class="center logo">${LOGO_SVG}</div><div class="center">${html}</div>`;
+  return `<div class="center logo">${logoImg()}</div><div class="center">${html}</div>`;
 }
 
 function footerHtml() {
@@ -322,7 +323,7 @@ export function printHtml(html, title = 'Print') {
     body { font-family: 'Courier New', Courier, monospace; font-size: 14px; width: 80mm; margin: 0; padding: 6mm 5mm; color: #000; background: #fff; line-height: 1.5; }
     .center { text-align: center; }
     .logo { margin-bottom: 6px; }
-    .logo svg { display: inline-block; }
+    .logo img { display: inline-block; }
     .name { font-size: 16px; font-weight: bold; text-transform: uppercase; margin-bottom: 2px; }
     .co { font-weight: bold; }
     .title { font-size: 14px; font-weight: bold; margin-top: 8px; }

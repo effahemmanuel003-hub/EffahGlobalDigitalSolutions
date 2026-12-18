@@ -34,7 +34,7 @@ export default function AdminLogin() {
     <div className="min-h-screen flex items-center justify-center bg-bg px-4">
       <div className="w-full max-w-md">
         <div className="flex flex-col items-center mb-8">
-          <img src="/logo.svg" alt="Effah Global logo" width={72} height={72} />
+          <img src="/logo.jpeg" alt="Effah Global logo" width={72} height={72} />
           <h1 className="font-display font-extrabold text-2xl mt-4 text-white">
             {isWorker ? 'Worker Login' : 'Admin Login'}
           </h1>
