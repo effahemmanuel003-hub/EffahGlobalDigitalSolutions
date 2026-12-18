@@ -20,7 +20,12 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
     return res.status(400).json({ error: 'Name, username and password required' });
   }
   const user = await prisma.user.create({
-    data: { name, username, password: hashPassword(password), role: role || 'worker' },
+    data: {
+      name,
+      username: username.trim().toLowerCase(),
+      password: hashPassword(password),
+      role: role || 'worker',
+    },
   });
   res.status(201).json({ user: toPublic(user) });
 });
@@ -31,7 +36,7 @@ router.put('/:id', requireAuth, requireAdmin, async (req, res) => {
   const { name, username, password, role } = req.body || {};
   const data = {};
   if (name !== undefined) data.name = name;
-  if (username !== undefined) data.username = username;
+  if (username !== undefined) data.username = username.trim().toLowerCase();
   if (password) data.password = hashPassword(password);
   if (role !== undefined) {
     if (target.role === 'admin' && role !== 'admin') {
