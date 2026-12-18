@@ -6,7 +6,9 @@ import {
   genReceiptNumber,
   calcServiceTotals,
   buildReceiptHtml,
+  buildReceiptText,
   printHtml,
+  sendWhatsApp,
 } from '../lib/receipt';
 
 const inputCls =
@@ -50,6 +52,25 @@ export default function ReceiptGenerator() {
     business: BUSINESS,
   });
 
+  function handleWhatsApp() {
+    sendWhatsApp(
+      customerPhone,
+      buildReceiptText({
+        number,
+        date,
+        customerName,
+        customerPhone,
+        services,
+        discount: Number(discount),
+        taxRate: Number(taxRate),
+        paid: paid === '' ? null : Number(paid),
+        change: change === '' ? null : change,
+        notes,
+        business: BUSINESS,
+      })
+    );
+  }
+
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
@@ -57,12 +78,20 @@ export default function ReceiptGenerator() {
           <h1 className="font-display text-2xl font-extrabold text-white">New Receipt</h1>
           <p className="text-muted text-sm mt-1">80mm thermal receipt · Xprinter XP-80</p>
         </div>
-        <button
-          onClick={() => printHtml(html, `Receipt ${number}`)}
-          className="px-4 py-2.5 rounded-xl bg-accent text-bg text-sm font-bold hover:brightness-110 transition"
-        >
-          🖨 Print Receipt
-        </button>
+        <div className="flex gap-2">
+          <button
+            onClick={() => printHtml(html, `Receipt ${number}`)}
+            className="px-4 py-2.5 rounded-xl bg-accent text-bg text-sm font-bold hover:brightness-110 transition"
+          >
+            🖨 Print
+          </button>
+          <button
+            onClick={handleWhatsApp}
+            className="px-4 py-2.5 rounded-xl bg-[#168b65] text-white text-sm font-bold hover:bg-[#117650] transition"
+          >
+            ✆ Send on WhatsApp
+          </button>
+        </div>
       </div>
 
       <div className="grid lg:grid-cols-2 gap-6 items-start">

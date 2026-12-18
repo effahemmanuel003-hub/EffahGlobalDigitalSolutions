@@ -71,6 +71,15 @@ html {
   text-transform: uppercase;
   margin-bottom: 4px;
 }
+.receipt-preview .name {
+  font-size: 16px;
+  font-weight: bold;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+.receipt-preview .co {
+  font-weight: bold;
+}
 .receipt-preview .title {
   font-size: 14px;
   font-weight: bold;

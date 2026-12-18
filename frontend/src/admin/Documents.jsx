@@ -27,6 +27,12 @@ export default function Documents() {
           >
             + New Quote
           </Link>
+          <Link
+            to="/admin/documents/personal"
+            className="px-4 py-2.5 rounded-xl bg-gold/15 text-gold border border-gold/20 text-sm font-bold hover:bg-gold/25 transition"
+          >
+            + Personal Receipt
+          </Link>
         </div>
       </div>
 

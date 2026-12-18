@@ -5,6 +5,7 @@ import Inbox from '../../admin/Inbox';
 import Documents from '../../admin/Documents';
 import ReceiptGenerator from '../../admin/ReceiptGenerator';
 import QuoteGenerator from '../../admin/QuoteGenerator';
+import PersonalReceipt from '../../admin/PersonalReceipt';
 import PortfolioManager from '../../admin/PortfolioManager';
 import ContentManager from '../../admin/ContentManager';
 import Workers from '../../admin/Workers';
@@ -100,6 +101,7 @@ export default function AdminDashboard() {
             <Route path="documents" element={<Documents />} />
             <Route path="documents/receipt" element={<ReceiptGenerator />} />
             <Route path="documents/quote" element={<QuoteGenerator />} />
+            <Route path="documents/personal" element={<PersonalReceipt />} />
             <Route path="portfolio" element={<PortfolioManager />} />
             <Route path="content" element={<ContentManager />} />
             <Route path="workers" element={<Workers />} />

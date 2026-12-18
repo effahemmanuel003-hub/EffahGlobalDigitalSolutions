@@ -21,11 +21,28 @@ export function genReceiptNumber(prefix = 'RCT') {
   return `${prefix}-${stamp}-${rand}`;
 }
 
+export function normalizeWhatsApp(phone) {
+  const n = String(phone || '').replace(/\D/g, '');
+  if (n.startsWith('233') && n.length === 12) return n;
+  if (n.startsWith('0') && n.length === 10) return '233' + n.slice(1);
+  if (n.length === 9) return '233' + n;
+  return n;
+}
+
 export function calcTotals(items, discount = 0, taxRate = 0) {
   const subtotal = items.reduce(
     (sum, it) => sum + Number(it.qty || 0) * Number(it.price || 0),
     0
   );
+  const discountAmount = Number(discount || 0);
+  const taxable = Math.max(0, subtotal - discountAmount);
+  const tax = taxable * (Number(taxRate || 0) / 100);
+  const total = taxable + tax;
+  return { subtotal, discountAmount, tax, total };
+}
+
+export function calcServiceTotals(services, discount = 0, taxRate = 0) {
+  const subtotal = services.reduce((sum, s) => sum + Number(s.price || 0), 0);
   const discountAmount = Number(discount || 0);
   const taxable = Math.max(0, subtotal - discountAmount);
   const tax = taxable * (Number(taxRate || 0) / 100);
@@ -40,33 +57,33 @@ function esc(s) {
   );
 }
 
-function itemRows(items) {
-  return items
-    .filter((it) => it.name && Number(it.qty) > 0)
-    .map((it) => {
-      const lineTotal = Number(it.qty) * Number(it.price);
-      return `<tr><td>${esc(it.name)}</td><td class="r">${it.qty}</td><td class="r">${formatCurrency(
-        it.price
-      )}</td><td class="r">${formatCurrency(lineTotal)}</td></tr>`;
-    })
-    .join('');
+// Header lines (plain text) — real name first, then "Doing Business As", then company.
+function headerLines(b) {
+  return [
+    (b.fullName || '').toUpperCase(),
+    'Doing Business As',
+    b.dba || b.brandName || '',
+    b.address || '',
+    b.location || '',
+    `Tel: ${b.phone || ''}`,
+    b.whatsapp ? `WhatsApp: ${b.whatsapp}` : '',
+    b.email || '',
+  ].filter((l) => l && l.trim());
 }
 
 function headerHtml(b) {
-  return `<div class="center"><h2>${esc(b.dba || b.brandName)}</h2><div class="small">${esc(
-    b.fullName || ''
-  )}</div><div class="small">${esc(b.address || '')}</div><div class="small">Tel: ${esc(
-    b.phone || ''
-  )}</div>${b.email ? `<div class="small">${esc(b.email)}</div>` : ''}</div><div class="divider"></div>`;
+  const html = headerLines(b)
+    .map((l, i) => {
+      if (i === 0) return `<div class="name">${esc(l)}</div>`;
+      if (i === 2) return `<div class="co">${esc(l)}</div>`;
+      return `<div>${esc(l)}</div>`;
+    })
+    .join('');
+  return `<div class="center">${html}</div>`;
 }
 
-export function calcServiceTotals(services, discount = 0, taxRate = 0) {
-  const subtotal = services.reduce((sum, s) => sum + Number(s.price || 0), 0);
-  const discountAmount = Number(discount || 0);
-  const taxable = Math.max(0, subtotal - discountAmount);
-  const tax = taxable * (Number(taxRate || 0) / 100);
-  const total = taxable + tax;
-  return { subtotal, discountAmount, tax, total };
+function footerHtml() {
+  return '<div class="center thanks">Thank you for choosing Effah Global Digital Solutions!</div>';
 }
 
 function serviceRows(services) {
@@ -94,17 +111,8 @@ export function buildReceiptHtml({
 }) {
   const b = business || BUSINESS;
   const totals = calcServiceTotals(services, discount, taxRate);
-  return `
-    <div class="center">
-      <div class="brand">${esc((b.dba || b.brandName).toUpperCase())}</div>
-      <div>DBA: ${esc(b.fullName || '')}</div>
-      <div>${esc(b.address || '')}</div>
-      <div>${esc(b.location || 'Ghana')}</div>
-      <div>Tel: ${esc(b.phone || '')}</div>
-      ${b.whatsapp ? `<div>WhatsApp: ${esc(b.whatsapp)}</div>` : ''}
-      ${b.email ? `<div>${esc(b.email)}</div>` : ''}
-      <div class="title">OFFICIAL SALES RECEIPT</div>
-    </div>
+  return `${headerHtml(b)}
+    <div class="center title">OFFICIAL SALES RECEIPT</div>
     <div class="info">
       <div><b>Rcpt No:</b> ${esc(number)}</div>
       <div><b>Date:</b> ${esc(date)}</div>
@@ -121,12 +129,7 @@ export function buildReceiptHtml({
       ${change != null && change !== '' ? `<div class="row bold"><span>CHANGE:</span><span>${formatCurrency(change)}</span></div>` : ''}
     </div>
     ${notes ? `<div class="notes">${esc(notes)}</div>` : ''}
-    <div class="foot center">
-      <div class="bold">RETURN POLICY</div>
-      <div>Returns accepted within 72 hours with original receipt only.</div>
-    </div>
-    <div class="center thanks">Thank you for your business!</div>
-  `;
+    ${footerHtml()}`;
 }
 
 export function buildQuoteHtml({
@@ -135,36 +138,173 @@ export function buildQuoteHtml({
   validUntil,
   customerName,
   customerPhone,
-  items,
+  services,
   discount = 0,
   taxRate = 0,
   notes,
   business,
 }) {
   const b = business || BUSINESS;
-  const totals = calcTotals(items, discount, taxRate);
+  const totals = calcServiceTotals(services, discount, taxRate);
   return `${headerHtml(b)}
-    <div class="center big">QUOTATION</div>
-    <div class="divider"></div>
-    <div><b>Quote:</b> ${esc(number)}</div>
-    <div><b>Date:</b> ${esc(date)}</div>
-    ${validUntil ? `<div><b>Valid until:</b> ${esc(validUntil)}</div>` : ''}
-    ${customerName ? `<div><b>Customer:</b> ${esc(customerName)}</div>` : ''}
-    ${customerPhone ? `<div><b>Phone:</b> ${esc(customerPhone)}</div>` : ''}
-    <div class="divider"></div>
-    <table><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Total</th></tr></thead><tbody>${itemRows(
-      items
-    )}</tbody></table>
-    <div class="divider"></div>
-    <div><span>Subtotal:</span><span class="r">${formatCurrency(totals.subtotal)}</span></div>
-    ${discount ? `<div><span>Discount:</span><span class="r">-${formatCurrency(discount)}</span></div>` : ''}
-    ${taxRate ? `<div><span>Tax (${taxRate}%):</span><span class="r">${formatCurrency(totals.tax)}</span></div>` : ''}
-    <div class="divider"></div>
-    <div class="big"><span>TOTAL:</span><span class="r">${formatCurrency(totals.total)}</span></div>
-    ${notes ? `<div class="divider"></div><div class="small">${esc(notes)}</div>` : ''}
-    <div class="divider"></div>
-    <div class="center small">This quote is valid for the period shown above.</div>
-    <div class="center small">Thank you for choosing ${esc(b.brandName || '')}.</div>`;
+    <div class="center title">QUOTATION</div>
+    <div class="info">
+      <div><b>Quote No:</b> ${esc(number)}</div>
+      <div><b>Date:</b> ${esc(date)}</div>
+      ${validUntil ? `<div><b>Valid until:</b> ${esc(validUntil)}</div>` : ''}
+      <div><b>Client:</b> ${esc(customerName || '')}</div>
+      ${customerPhone ? `<div><b>Phone:</b> ${esc(customerPhone)}</div>` : ''}
+    </div>
+    <div class="services">${serviceRows(services)}</div>
+    <div class="totals">
+      <div class="row"><span>SUBTOTAL:</span><span>${formatCurrency(totals.subtotal)}</span></div>
+      ${discount ? `<div class="row dim"><span>DISCOUNT:</span><span>-${formatCurrency(discount)}</span></div>` : ''}
+      ${taxRate ? `<div class="row dim"><span>TAX (${taxRate}%):</span><span>${formatCurrency(totals.tax)}</span></div>` : ''}
+      <div class="row grand"><span>TOTAL:</span><span>${formatCurrency(totals.total)}</span></div>
+    </div>
+    ${notes ? `<div class="notes">${esc(notes)}</div>` : ''}
+    ${footerHtml()}`;
+}
+
+export function buildPersonalReceiptHtml({
+  number,
+  date,
+  title,
+  customerName,
+  customerPhone,
+  items,
+  showQty,
+  itemLabel,
+  qtyLabel,
+  amountLabel,
+  totalLabel,
+  discount = 0,
+  taxRate = 0,
+  paid,
+  change,
+  notes,
+  business,
+}) {
+  const b = business || BUSINESS;
+  const totals = calcTotals(items, discount, taxRate);
+  const itemCol = esc(itemLabel || 'ITEM');
+  const qtyCol = esc(qtyLabel || 'QTY');
+  const amtCol = esc(amountLabel || 'AMOUNT');
+  const totLabel = esc(totalLabel || 'TOTAL');
+  const thead = showQty
+    ? `<thead><tr><th>${itemCol}</th><th class="c">${qtyCol}</th><th class="r">${amtCol}</th></tr></thead>`
+    : `<thead><tr><th>${itemCol}</th><th class="r">${amtCol}</th></tr></thead>`;
+  const body = items
+    .filter((it) => it.name && Number(it.price) > 0)
+    .map((it) => {
+      const qty = Number(it.qty || 1);
+      const lineTotal = qty * Number(it.price);
+      const qtyCell = showQty ? `<td class="c">${qty}</td>` : '';
+      const nameCell = showQty
+        ? `${esc(it.name)} <span class="sub">@ ${formatCurrency(it.price)}</span>`
+        : esc(it.name);
+      return `<tr><td>${nameCell}</td>${qtyCell}<td class="r">${formatCurrency(lineTotal)}</td></tr>`;
+    })
+    .join('');
+  return `${headerHtml(b)}
+    <div class="center title">${esc(title || 'SALES RECEIPT')}</div>
+    <div class="info">
+      <div><b>Rcpt No:</b> ${esc(number)}</div>
+      <div><b>Date:</b> ${esc(date)}</div>
+      <div><b>Client:</b> ${esc(customerName || 'Walk-in')}</div>
+      ${customerPhone ? `<div><b>Phone:</b> ${esc(customerPhone)}</div>` : ''}
+    </div>
+    <table>${thead}<tbody>${body}</tbody></table>
+    <div class="totals">
+      <div class="row"><span>SUBTOTAL:</span><span>${formatCurrency(totals.subtotal)}</span></div>
+      ${discount ? `<div class="row dim"><span>DISCOUNT:</span><span>-${formatCurrency(discount)}</span></div>` : ''}
+      ${taxRate ? `<div class="row dim"><span>TAX (${taxRate}%):</span><span>${formatCurrency(totals.tax)}</span></div>` : ''}
+      <div class="row grand"><span>${totLabel}:</span><span>${formatCurrency(totals.total)}</span></div>
+      ${paid != null && paid !== '' ? `<div class="row"><span>Total Paid:</span><span>${formatCurrency(paid)}</span></div>` : ''}
+      ${change != null && change !== '' ? `<div class="row bold"><span>CHANGE:</span><span>${formatCurrency(change)}</span></div>` : ''}
+    </div>
+    ${notes ? `<div class="notes">${esc(notes)}</div>` : ''}
+    ${footerHtml()}`;
+}
+
+// ===== Plain-text builders (for WhatsApp) =====
+function textDoc({ title, number, date, customerName, customerPhone, itemLines, totalLines, notes, business }) {
+  const b = business || BUSINESS;
+  return [
+    ...headerLines(b),
+    '',
+    title,
+    `Rcpt No: ${number}`,
+    `Date: ${date}`,
+    `Client: ${customerName || 'Walk-in'}`,
+    customerPhone ? `Phone: ${customerPhone}` : '',
+    '--------------------------------',
+    ...itemLines,
+    '--------------------------------',
+    ...totalLines,
+    notes ? notes : '',
+    '',
+    'Thank you for choosing Effah Global Digital Solutions!',
+  ]
+    .filter((l) => l !== '')
+    .join('\n');
+}
+
+export function buildReceiptText({ number, date, customerName, customerPhone, services, discount = 0, taxRate = 0, paid, change, notes, business }) {
+  const totals = calcServiceTotals(services, discount, taxRate);
+  const itemLines = services
+    .filter((s) => s.name && Number(s.price) > 0)
+    .map((s) => `${s.name} — ${formatCurrency(s.price)}`);
+  const totalLines = [
+    `SUBTOTAL: ${formatCurrency(totals.subtotal)}`,
+    discount ? `DISCOUNT: -${formatCurrency(discount)}` : '',
+    taxRate ? `TAX (${taxRate}%): ${formatCurrency(totals.tax)}` : '',
+    `TOTAL: ${formatCurrency(totals.total)}`,
+    paid != null && paid !== '' ? `Total Paid: ${formatCurrency(paid)}` : '',
+    change != null && change !== '' ? `CHANGE: ${formatCurrency(change)}` : '',
+  ].filter(Boolean);
+  return textDoc({ title: 'OFFICIAL SALES RECEIPT', number, date, customerName, customerPhone, itemLines, totalLines, notes, business });
+}
+
+export function buildQuoteText({ number, date, validUntil, customerName, customerPhone, services, discount = 0, taxRate = 0, notes, business }) {
+  const totals = calcServiceTotals(services, discount, taxRate);
+  const itemLines = services
+    .filter((s) => s.name && Number(s.price) > 0)
+    .map((s) => `${s.name} — ${formatCurrency(s.price)}`);
+  const totalLines = [
+    `SUBTOTAL: ${formatCurrency(totals.subtotal)}`,
+    discount ? `DISCOUNT: -${formatCurrency(discount)}` : '',
+    `TOTAL: ${formatCurrency(totals.total)}`,
+  ].filter(Boolean);
+  return textDoc({ title: 'QUOTATION', number, date, customerName, customerPhone, itemLines, totalLines, notes, business });
+}
+
+export function buildPersonalReceiptText({ number, date, title, customerName, customerPhone, items, showQty, totalLabel, discount = 0, taxRate = 0, paid, change, notes, business }) {
+  const totals = calcTotals(items, discount, taxRate);
+  const itemLines = items
+    .filter((it) => it.name && Number(it.price) > 0)
+    .map((it) => {
+      const qty = Number(it.qty || 1);
+      const lineTotal = qty * Number(it.price);
+      return showQty ? `${it.name} x${qty} — ${formatCurrency(lineTotal)}` : `${it.name} — ${formatCurrency(lineTotal)}`;
+    });
+  const totalLines = [
+    `SUBTOTAL: ${formatCurrency(totals.subtotal)}`,
+    discount ? `DISCOUNT: -${formatCurrency(discount)}` : '',
+    `${totalLabel || 'TOTAL'}: ${formatCurrency(totals.total)}`,
+    paid != null && paid !== '' ? `Total Paid: ${formatCurrency(paid)}` : '',
+    change != null && change !== '' ? `CHANGE: ${formatCurrency(change)}` : '',
+  ].filter(Boolean);
+  return textDoc({ title: title || 'SALES RECEIPT', number, date, customerName, customerPhone, itemLines, totalLines, notes, business });
+}
+
+export function sendWhatsApp(phone, text) {
+  const n = normalizeWhatsApp(phone);
+  if (!n) {
+    alert('Enter the customer phone number to send on WhatsApp.');
+    return;
+  }
+  window.open(`https://wa.me/${n}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
 }
 
 export function printHtml(html, title = 'Print') {
@@ -178,7 +318,8 @@ export function printHtml(html, title = 'Print') {
     * { box-sizing: border-box; }
     body { font-family: 'Courier New', Courier, monospace; font-size: 14px; width: 80mm; margin: 0; padding: 6mm 5mm; color: #000; background: #fff; line-height: 1.5; }
     .center { text-align: center; }
-    .brand { font-size: 16px; font-weight: bold; text-transform: uppercase; margin-bottom: 4px; }
+    .name { font-size: 16px; font-weight: bold; text-transform: uppercase; margin-bottom: 2px; }
+    .co { font-weight: bold; }
     .title { font-size: 14px; font-weight: bold; margin-top: 8px; }
     .info { border-top: 1px dashed #000; border-bottom: 1px dashed #000; padding: 5px 0; margin: 7px 0; }
     .services { padding: 4px 0; }
@@ -192,11 +333,10 @@ export function printHtml(html, title = 'Print') {
     .thanks { margin-top: 8px; font-size: 13px; font-weight: bold; }
     table { width: 100%; border-collapse: collapse; }
     th, td { text-align: left; padding: 2px 0; vertical-align: top; }
+    th { border-bottom: 1px solid #000; }
+    .c { text-align: center; }
     .r { text-align: right; }
-    .divider { border-top: 1px dashed #000; margin: 6px 0; }
-    h2 { font-size: 15px; margin: 2px 0; }
-    .small { font-size: 10px; }
-    .big { font-size: 14px; font-weight: bold; }
+    .sub { font-size: 10px; color: #555; }
   </style></head><body>${html}<script>
     window.onload = function () { window.focus(); window.print(); };
     window.onafterprint = function () { window.close(); };
@@ -204,4 +344,5 @@ export function printHtml(html, title = 'Print') {
   win.document.close();
   return true;
 }
+
 
