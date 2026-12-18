@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useAdminData } from '../lib/useAdminData';
 import { printHtml } from '../lib/receipt';
+import { apiDelete } from '../lib/api';
 
 const KIND_LABEL = { receipt: 'Receipt', quote: 'Quote', personal: 'Personal' };
 
@@ -15,8 +16,13 @@ export default function Documents() {
     }
   }
 
-  function remove(id) {
-    setData((prev) => prev.filter((d) => d.id !== id));
+  async function remove(id) {
+    try {
+      await apiDelete(`/documents/${id}`);
+      setData((prev) => prev.filter((d) => d.id !== id));
+    } catch (err) {
+      alert(err.message || 'Could not delete document.');
+    }
   }
 
   return (

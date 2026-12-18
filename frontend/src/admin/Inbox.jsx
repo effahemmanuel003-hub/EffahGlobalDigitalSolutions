@@ -1,14 +1,25 @@
 import { useAdminData } from '../lib/useAdminData';
+import { apiPut, apiDelete } from '../lib/api';
 
 export default function Inbox() {
   const { data: messages, setData, loading } = useAdminData('/messages', []);
 
-  function markRead(id) {
-    setData((prev) => prev.map((m) => (m.id === id ? { ...m, status: 'read' } : m)));
+  async function markRead(id) {
+    try {
+      await apiPut(`/messages/${id}`, { status: 'read' });
+      setData((prev) => prev.map((m) => (m.id === id ? { ...m, status: 'read' } : m)));
+    } catch (err) {
+      alert(err.message || 'Could not update message.');
+    }
   }
 
-  function remove(id) {
-    setData((prev) => prev.filter((m) => m.id !== id));
+  async function remove(id) {
+    try {
+      await apiDelete(`/messages/${id}`);
+      setData((prev) => prev.filter((m) => m.id !== id));
+    } catch (err) {
+      alert(err.message || 'Could not delete message.');
+    }
   }
 
   const newCount = messages.filter((m) => m.status === 'new').length;

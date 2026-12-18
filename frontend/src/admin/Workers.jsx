@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAdminData } from '../lib/useAdminData';
+import { apiPost, apiPut, apiDelete } from '../lib/api';
 
 const inputCls =
   'w-full min-h-[42px] px-3 rounded-xl bg-white text-slate-900 border border-slate-200 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder:text-slate-400';
@@ -15,21 +16,35 @@ export default function Workers() {
   function edit(w) {
     setForm({ ...w, password: '' });
   }
-  function save() {
+  async function save() {
     if (!form.name || !form.username) return;
-    setData((prev) => {
-      const idx = prev.findIndex((x) => x.id === form.id || x.username === form.username);
-      if (idx >= 0) {
-        const next = [...prev];
-        next[idx] = { ...next[idx], ...form };
-        return next;
+    try {
+      if (form.id) {
+        const payload = { name: form.name, username: form.username, role: form.role };
+        if (form.password) payload.password = form.password;
+        const res = await apiPut(`/workers/${form.id}`, payload);
+        setData((prev) => prev.map((x) => (x.id === form.id ? res.user : x)));
+      } else {
+        const res = await apiPost('/workers', {
+          name: form.name,
+          username: form.username,
+          password: form.password,
+          role: form.role,
+        });
+        setData((prev) => [...prev, res.user]);
       }
-      return [...prev, { ...form, id: `w${Date.now()}` }];
-    });
-    setForm(null);
+      setForm(null);
+    } catch (err) {
+      alert(err.message || 'Could not save worker.');
+    }
   }
-  function remove(id) {
-    setData((prev) => prev.filter((x) => x.id !== id));
+  async function remove(id) {
+    try {
+      await apiDelete(`/workers/${id}`);
+      setData((prev) => prev.filter((x) => x.id !== id));
+    } catch (err) {
+      alert(err.message || 'Could not delete worker.');
+    }
   }
 
   return (
@@ -66,7 +81,7 @@ export default function Workers() {
             </div>
             <div>
               <label className={labelCls}>Role</label>
-              <select className={inputCls} value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
+              <select className={inputCls} value={form.role} disabled={form.role === 'admin'} onChange={(e) => setForm({ ...form, role: e.target.value })}>
                 <option value="worker">Worker (customer-facing)</option>
                 <option value="admin">Admin (full control)</option>
               </select>
@@ -109,7 +124,9 @@ export default function Workers() {
                 {w.role}
               </span>
               <button onClick={() => edit(w)} className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-primary/10 text-primary-light hover:bg-primary/20">Edit</button>
-              <button onClick={() => remove(w.id)} className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20">Delete</button>
+              {w.role !== 'admin' && (
+                <button onClick={() => remove(w.id)} className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20">Delete</button>
+              )}
             </div>
           </div>
         ))}

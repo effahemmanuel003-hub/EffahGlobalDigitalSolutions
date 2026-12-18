@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { SERVICES, VALUES, PROCESS_STEPS } from '../lib/constants';
+import { apiPut } from '../lib/api';
 
 const inputCls =
   'w-full min-h-[42px] px-3 rounded-xl bg-white text-slate-900 border border-slate-200 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder:text-slate-400';
@@ -21,9 +22,14 @@ export default function ContentManager() {
   const patch = (setList) => (i, p) => setList((prev) => prev.map((x, idx) => (idx === i ? { ...x, ...p } : x)));
   const remove = (setList) => (i) => setList((prev) => prev.filter((_, idx) => idx !== i));
 
-  function markSaved() {
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+  async function markSaved() {
+    try {
+      await apiPut('/content', { services, values, process });
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2000);
+    } catch (err) {
+      alert(err.message || 'Could not save content.');
+    }
   }
 
   return (

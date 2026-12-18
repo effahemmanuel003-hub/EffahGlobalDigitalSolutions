@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { PROJECTS } from '../lib/constants';
 import { useAdminData } from '../lib/useAdminData';
+import { apiPost, apiPut, apiDelete } from '../lib/api';
 
 const inputCls =
   'w-full min-h-[42px] px-3 rounded-xl bg-white text-slate-900 border border-slate-200 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder:text-slate-400';
@@ -27,7 +28,7 @@ export default function PortfolioManager() {
   function addNew() {
     setForm({ ...blank });
   }
-  function save() {
+  async function save() {
     const p = {
       ...form,
       slug: form.slug || form.title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
@@ -39,19 +40,29 @@ export default function PortfolioManager() {
         })
         .filter((s) => s.label && s.src),
     };
-    setData((prev) => {
-      const idx = prev.findIndex((x) => x.slug === form.slug);
-      if (idx >= 0) {
-        const next = [...prev];
-        next[idx] = p;
-        return next;
+    try {
+      if (form.id) {
+        const res = await apiPut(`/portfolio/${form.id}`, p);
+        setData((prev) => prev.map((x) => (x.id === form.id ? res.project : x)));
+      } else {
+        const res = await apiPost('/portfolio', p);
+        setData((prev) => [...prev, res.project]);
       }
-      return [...prev, p];
-    });
-    setForm(null);
+      setForm(null);
+    } catch (err) {
+      alert(err.message || 'Could not save project.');
+    }
   }
-  function remove(slug) {
-    setData((prev) => prev.filter((x) => x.slug !== slug));
+  async function remove(p) {
+    if (p.id) {
+      try {
+        await apiDelete(`/portfolio/${p.id}`);
+      } catch (err) {
+        alert(err.message || 'Could not delete project.');
+        return;
+      }
+    }
+    setData((prev) => prev.filter((x) => (p.id ? x.id !== p.id : x.slug !== p.slug)));
   }
 
   return (
@@ -139,7 +150,7 @@ export default function PortfolioManager() {
               <p className="text-muted text-xs mt-2 line-clamp-2">{p.description}</p>
               <div className="flex gap-2 mt-3">
                 <button onClick={() => edit(p)} className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-primary/10 text-primary-light hover:bg-primary/20">Edit</button>
-                <button onClick={() => remove(p.slug)} className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20">Delete</button>
+                <button onClick={() => remove(p)} className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20">Delete</button>
               </div>
             </div>
           </div>

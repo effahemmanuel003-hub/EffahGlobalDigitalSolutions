@@ -26,17 +26,29 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
 });
 
 router.put('/:id', requireAuth, requireAdmin, async (req, res) => {
+  const target = await prisma.user.findUnique({ where: { id: req.params.id } });
+  if (!target) return res.status(404).json({ error: 'User not found' });
   const { name, username, password, role } = req.body || {};
   const data = {};
   if (name !== undefined) data.name = name;
   if (username !== undefined) data.username = username;
   if (password) data.password = hashPassword(password);
-  if (role !== undefined) data.role = role;
+  if (role !== undefined) {
+    if (target.role === 'admin' && role !== 'admin') {
+      return res.status(400).json({ error: 'The admin account role cannot be changed.' });
+    }
+    data.role = role;
+  }
   const user = await prisma.user.update({ where: { id: req.params.id }, data });
   res.json({ user: toPublic(user) });
 });
 
 router.delete('/:id', requireAuth, requireAdmin, async (req, res) => {
+  const target = await prisma.user.findUnique({ where: { id: req.params.id } });
+  if (!target) return res.status(404).json({ error: 'User not found' });
+  if (target.role === 'admin') {
+    return res.status(400).json({ error: 'The admin account cannot be deleted.' });
+  }
   await prisma.user.delete({ where: { id: req.params.id } });
   res.json({ ok: true });
 });

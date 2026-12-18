@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BUSINESS } from '../lib/constants';
+import { apiPut } from '../lib/api';
 
 const inputCls =
   'w-full min-h-[44px] px-3 rounded-xl bg-white text-slate-900 border border-slate-200 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder:text-slate-400';
@@ -20,9 +21,14 @@ export default function Settings() {
   function update(field, value) {
     setForm((f) => ({ ...f, [field]: value }));
   }
-  function save() {
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+  async function save() {
+    try {
+      await apiPut('/settings', form);
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2000);
+    } catch (err) {
+      alert(err.message || 'Could not save settings.');
+    }
   }
 
   return (
