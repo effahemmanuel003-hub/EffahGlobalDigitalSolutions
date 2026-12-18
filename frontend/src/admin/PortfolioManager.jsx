@@ -3,7 +3,7 @@ import { PROJECTS } from '../lib/constants';
 import { useAdminData } from '../lib/useAdminData';
 
 const inputCls =
-  'w-full min-h-[42px] px-3 rounded-xl bg-bg border border-white/10 text-white text-sm outline-none focus:border-primary';
+  'w-full min-h-[42px] px-3 rounded-xl bg-white text-slate-900 border border-slate-200 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder:text-slate-400';
 const labelCls = 'block text-xs font-semibold text-muted mb-1.5';
 
 const blank = {

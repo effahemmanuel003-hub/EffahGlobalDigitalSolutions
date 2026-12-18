@@ -53,7 +53,7 @@ export default function AdminLogin() {
               autoComplete="username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="w-full min-h-[48px] px-4 rounded-xl bg-bg border border-white/10 text-white outline-none focus:border-primary"
+              className="w-full min-h-[48px] px-4 rounded-xl bg-white text-slate-900 border border-slate-200 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder:text-slate-400"
               placeholder="Enter your username"
               required
             />
@@ -69,7 +69,7 @@ export default function AdminLogin() {
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full min-h-[48px] px-4 rounded-xl bg-bg border border-white/10 text-white outline-none focus:border-primary"
+              className="w-full min-h-[48px] px-4 rounded-xl bg-white text-slate-900 border border-slate-200 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder:text-slate-400"
               placeholder="••••••••"
               required
             />

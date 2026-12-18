@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { BUSINESS } from '../lib/constants';
 
 const inputCls =
-  'w-full min-h-[44px] px-3 rounded-xl bg-bg border border-white/10 text-white text-sm outline-none focus:border-primary';
+  'w-full min-h-[44px] px-3 rounded-xl bg-white text-slate-900 border border-slate-200 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder:text-slate-400';
 const labelCls = 'block text-xs font-semibold text-muted mb-1.5';
 const sectionCls = 'bg-surface border border-white/10 rounded-2xl p-5 mb-5';
 

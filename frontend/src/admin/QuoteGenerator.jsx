@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { BUSINESS } from '../lib/constants';
+import { apiPost } from '../lib/api';
 import {
   formatCurrency,
   formatDateTime,
@@ -12,7 +13,7 @@ import {
 } from '../lib/receipt';
 
 const inputCls =
-  'w-full min-h-[44px] px-3 rounded-xl bg-bg border border-white/10 text-white text-sm outline-none focus:border-primary';
+  'w-full min-h-[44px] px-3 rounded-xl bg-white text-slate-900 border border-slate-200 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder:text-slate-400';
 const labelCls = 'block text-xs font-semibold text-muted mb-1.5';
 const emptyService = { name: '', price: '' };
 
@@ -26,6 +27,7 @@ export default function QuoteGenerator() {
   const [discount, setDiscount] = useState('');
   const [taxRate, setTaxRate] = useState('');
   const [notes, setNotes] = useState('');
+  const [saved, setSaved] = useState(false);
 
   const totals = useMemo(
     () => calcServiceTotals(services, Number(discount), Number(taxRate)),
@@ -50,22 +52,35 @@ export default function QuoteGenerator() {
     business: BUSINESS,
   });
 
+  const text = buildQuoteText({
+    number,
+    date,
+    validUntil,
+    customerName,
+    customerPhone,
+    services,
+    discount: Number(discount),
+    taxRate: Number(taxRate),
+    notes,
+    business: BUSINESS,
+  });
+
   function handleWhatsApp() {
-    sendWhatsApp(
-      customerPhone,
-      buildQuoteText({
+    sendWhatsApp(customerPhone, text);
+  }
+
+  async function handleSave() {
+    try {
+      await apiPost('/documents', {
+        kind: 'quote',
         number,
-        date,
-        validUntil,
-        customerName,
-        customerPhone,
-        services,
-        discount: Number(discount),
-        taxRate: Number(taxRate),
-        notes,
-        business: BUSINESS,
-      })
-    );
+        data: { html, text, phone: customerPhone },
+      });
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2500);
+    } catch {
+      alert('Could not save — check the backend connection.');
+    }
   }
 
   return (
@@ -75,7 +90,7 @@ export default function QuoteGenerator() {
           <h1 className="font-display text-2xl font-extrabold text-white">New Quote</h1>
           <p className="text-muted text-sm mt-1">80mm quotation / estimate</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             onClick={() => printHtml(html, `Quote ${number}`)}
             className="px-4 py-2.5 rounded-xl bg-accent text-bg text-sm font-bold hover:brightness-110 transition"
@@ -87,6 +102,12 @@ export default function QuoteGenerator() {
             className="px-4 py-2.5 rounded-xl bg-[#168b65] text-white text-sm font-bold hover:bg-[#117650] transition"
           >
             ✆ Send on WhatsApp
+          </button>
+          <button
+            onClick={handleSave}
+            className="px-4 py-2.5 rounded-xl bg-white/10 text-white border border-white/15 text-sm font-bold hover:bg-white/15 transition"
+          >
+            {saved ? '✓ Saved' : '💾 Save'}
           </button>
         </div>
       </div>
@@ -138,29 +159,31 @@ export default function QuoteGenerator() {
             <label className={labelCls}>Services</label>
             <div className="space-y-2">
               {services.map((s, i) => (
-                <div key={i} className="flex gap-2">
+                <div key={i} className="border border-white/10 rounded-xl p-2 space-y-2">
                   <input
-                    className={`${inputCls} flex-1`}
+                    className={inputCls}
                     placeholder="Service (e.g. Website Design)"
                     value={s.name}
                     onChange={(e) => updateService(i, 'name', e.target.value)}
                   />
-                  <input
-                    className={`${inputCls} w-28 text-right`}
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    placeholder="Price"
-                    value={s.price}
-                    onChange={(e) => updateService(i, 'price', e.target.value)}
-                  />
-                  <button
-                    onClick={() => removeService(i)}
-                    className="w-11 shrink-0 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500/20"
-                    title="Remove"
-                  >
-                    ✕
-                  </button>
+                  <div className="flex gap-2">
+                    <input
+                      className={`${inputCls} flex-1`}
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="Price (GH₵)"
+                      value={s.price}
+                      onChange={(e) => updateService(i, 'price', e.target.value)}
+                    />
+                    <button
+                      onClick={() => removeService(i)}
+                      className="w-11 shrink-0 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500/20"
+                      title="Remove"
+                    >
+                      ✕
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

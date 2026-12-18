@@ -1,20 +1,32 @@
 import { Link } from 'react-router-dom';
 import { useAdminData } from '../lib/useAdminData';
+import { printHtml } from '../lib/receipt';
+
+const KIND_LABEL = { receipt: 'Receipt', quote: 'Quote', personal: 'Personal' };
 
 export default function Documents() {
-  const { data: docs, offline } = useAdminData('/documents', []);
+  const { data: docs, setData, offline } = useAdminData('/documents', []);
 
-  const receipts = docs.filter((d) => d.kind === 'receipt');
-  const quotes = docs.filter((d) => d.kind === 'quote');
+  function reprint(doc) {
+    if (doc.data && doc.data.html) {
+      printHtml(doc.data.html, `${KIND_LABEL[doc.kind] || 'Document'} ${doc.number}`);
+    } else {
+      alert('No saved content for this document.');
+    }
+  }
+
+  function remove(id) {
+    setData((prev) => prev.filter((d) => d.id !== id));
+  }
 
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
           <h1 className="font-display text-2xl font-extrabold text-white">Documents</h1>
-          <p className="text-muted text-sm mt-1">Receipts and quotations (80mm thermal print)</p>
+          <p className="text-muted text-sm mt-1">Saved receipts, quotes and personal receipts</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link
             to="/admin/documents/receipt"
             className="px-4 py-2.5 rounded-xl bg-gradient-to-br from-primary to-primary-dark text-white text-sm font-bold hover:-translate-y-0.5 transition"
@@ -38,7 +50,7 @@ export default function Documents() {
 
       {offline && (
         <div className="mb-4 text-xs text-gold bg-gold/10 border border-gold/20 rounded-lg px-3 py-2">
-          Connect the backend to save and sync documents across devices.
+          Connect the backend to save and sync documents.
         </div>
       )}
 
@@ -46,37 +58,42 @@ export default function Documents() {
         <div className="bg-surface border border-white/10 rounded-2xl p-10 text-center">
           <p className="text-muted">No saved documents yet.</p>
           <p className="text-sm text-muted mt-2">
-            Create your first receipt or quote above — it prints on 80mm thermal paper.
+            Create a receipt, quote, or personal receipt above and tap Save to keep it here.
           </p>
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {receipts.length > 0 && (
-            <section className="bg-surface border border-white/10 rounded-2xl p-5">
-              <h2 className="font-display font-bold text-white mb-3">Receipts</h2>
-              <ul className="space-y-2">
-                {receipts.map((r) => (
-                  <li key={r.id} className="flex justify-between text-sm text-muted">
-                    <span className="text-text">{r.number}</span>
-                    <span>{new Date(r.createdAt).toLocaleString()}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          {quotes.length > 0 && (
-            <section className="bg-surface border border-white/10 rounded-2xl p-5">
-              <h2 className="font-display font-bold text-white mb-3">Quotes</h2>
-              <ul className="space-y-2">
-                {quotes.map((q) => (
-                  <li key={q.id} className="flex justify-between text-sm text-muted">
-                    <span className="text-text">{q.number}</span>
-                    <span>{new Date(q.createdAt).toLocaleString()}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+        <div className="space-y-3">
+          {docs.map((d) => (
+            <div
+              key={d.id}
+              className="bg-surface border border-white/10 rounded-2xl p-4 flex items-center justify-between gap-3"
+            >
+              <div>
+                <div className="font-semibold text-white">{d.number}</div>
+                <div className="text-muted text-xs mt-0.5">
+                  <span className="uppercase tracking-wide text-accent font-semibold">
+                    {KIND_LABEL[d.kind] || d.kind}
+                  </span>
+                  {' · '}
+                  {new Date(d.createdAt).toLocaleString()}
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => reprint(d)}
+                  className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-accent/10 text-accent hover:bg-accent/20"
+                >
+                  Print
+                </button>
+                <button
+                  onClick={() => remove(d.id)}
+                  className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </div>
