@@ -1,30 +1,7 @@
 import { useAdminData } from '../lib/useAdminData';
 
-const MOCK = [
-  {
-    id: 'm1',
-    name: 'Akosua Mensah',
-    phone: '0244123456',
-    email: 'akosua@example.com',
-    service: 'Website Design & Development',
-    message: 'I need a website for my fashion business.',
-    status: 'new',
-    createdAt: new Date(Date.now() - 3600e3).toISOString(),
-  },
-  {
-    id: 'm2',
-    name: 'Kwame Boateng',
-    phone: '0208123456',
-    email: '',
-    service: 'POS & Inventory System',
-    message: 'Looking for a POS system for my shop in Kintampo.',
-    status: 'read',
-    createdAt: new Date(Date.now() - 86400e3).toISOString(),
-  },
-];
-
 export default function Inbox() {
-  const { data: messages, setData, offline } = useAdminData('/messages', MOCK);
+  const { data: messages, setData, loading } = useAdminData('/messages', []);
 
   function markRead(id) {
     setData((prev) => prev.map((m) => (m.id === id ? { ...m, status: 'read' } : m)));
@@ -47,13 +24,11 @@ export default function Inbox() {
         </div>
       </div>
 
-      {offline && (
-        <div className="mb-4 text-xs text-gold bg-gold/10 border border-gold/20 rounded-lg px-3 py-2">
-          Showing sample data — connect the backend to sync real messages.
+      {loading ? (
+        <div className="bg-surface border border-white/10 rounded-2xl p-10 text-center text-muted">
+          Loading…
         </div>
-      )}
-
-      {messages.length === 0 ? (
+      ) : messages.length === 0 ? (
         <div className="bg-surface border border-white/10 rounded-2xl p-10 text-center text-muted">
           No messages yet.
         </div>

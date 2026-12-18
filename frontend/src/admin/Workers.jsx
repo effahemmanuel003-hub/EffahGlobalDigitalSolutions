@@ -1,17 +1,12 @@
 import { useState } from 'react';
 import { useAdminData } from '../lib/useAdminData';
 
-const MOCK = [
-  { id: 'w1', name: 'Emmanuel Effah Sakyi', username: 'admin', role: 'admin' },
-  { id: 'w2', name: 'Front Desk Worker', username: 'worker1', role: 'worker' },
-];
-
 const inputCls =
   'w-full min-h-[42px] px-3 rounded-xl bg-white text-slate-900 border border-slate-200 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder:text-slate-400';
 const labelCls = 'block text-xs font-semibold text-muted mb-1.5';
 
 export default function Workers() {
-  const { data: workers, setData, offline } = useAdminData('/workers', MOCK);
+  const { data: workers, setData, loading } = useAdminData('/workers', []);
   const [form, setForm] = useState(null);
 
   function addNew() {
@@ -51,12 +46,6 @@ export default function Workers() {
         )}
       </div>
 
-      {offline && (
-        <div className="mb-4 text-xs text-gold bg-gold/10 border border-gold/20 rounded-lg px-3 py-2">
-          Sample data shown — connect the backend to manage real accounts.
-        </div>
-      )}
-
       {form && (
         <div className="bg-surface border border-white/10 rounded-2xl p-5 mb-6 space-y-3">
           <h2 className="font-display font-bold text-white">{form.id ? 'Edit Worker' : 'New Worker'}</h2>
@@ -90,6 +79,15 @@ export default function Workers() {
         </div>
       )}
 
+      {loading ? (
+        <div className="bg-surface border border-white/10 rounded-2xl p-10 text-center text-muted">
+          Loading…
+        </div>
+      ) : workers.length === 0 ? (
+        <div className="bg-surface border border-white/10 rounded-2xl p-10 text-center text-muted">
+          No workers yet.
+        </div>
+      ) : (
       <div className="space-y-3">
         {workers.map((w) => (
           <div key={w.id} className="bg-surface border border-white/10 rounded-2xl p-4 flex items-center justify-between gap-3">
@@ -116,6 +114,7 @@ export default function Workers() {
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 }
