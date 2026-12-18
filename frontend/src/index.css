@@ -52,14 +52,75 @@ html {
 /* Receipt / quote live preview (mirrors the 80mm print output) */
 .receipt-preview {
   font-family: 'Courier New', Courier, monospace;
-  font-size: 12px;
+  font-size: 14px;
   width: 80mm;
   max-width: 100%;
   color: #000;
   background: #fff;
-  padding: 10px;
+  padding: 6mm 5mm;
   margin: 0 auto;
   border-radius: 4px;
+  line-height: 1.5;
+}
+.receipt-preview .center {
+  text-align: center;
+}
+.receipt-preview .brand {
+  font-size: 16px;
+  font-weight: bold;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.receipt-preview .title {
+  font-size: 14px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+.receipt-preview .info {
+  border-top: 1px dashed #000;
+  border-bottom: 1px dashed #000;
+  padding: 5px 0;
+  margin: 7px 0;
+}
+.receipt-preview .services {
+  padding: 4px 0;
+}
+.receipt-preview .row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.receipt-preview .row.dim {
+  color: #555;
+}
+.receipt-preview .row.bold {
+  font-weight: bold;
+}
+.receipt-preview .row.grand {
+  font-size: 15px;
+  font-weight: bold;
+}
+.receipt-preview .totals {
+  border-top: 1px dashed #000;
+  margin-top: 5px;
+  padding-top: 5px;
+}
+.receipt-preview .notes {
+  border-top: 1px dashed #000;
+  margin-top: 5px;
+  padding-top: 5px;
+  font-size: 12px;
+}
+.receipt-preview .foot {
+  border-top: 1px dashed #000;
+  margin-top: 10px;
+  padding-top: 5px;
+  font-size: 12px;
+}
+.receipt-preview .thanks {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: bold;
 }
 .receipt-preview table {
   width: 100%;
@@ -73,9 +134,6 @@ html {
 }
 .receipt-preview .r {
   text-align: right;
-}
-.receipt-preview .center {
-  text-align: center;
 }
 .receipt-preview .divider {
   border-top: 1px dashed #000;

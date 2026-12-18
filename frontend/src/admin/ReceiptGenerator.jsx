@@ -4,7 +4,7 @@ import {
   formatCurrency,
   formatDateTime,
   genReceiptNumber,
-  calcTotals,
+  calcServiceTotals,
   buildReceiptHtml,
   printHtml,
 } from '../lib/receipt';
@@ -12,36 +12,36 @@ import {
 const inputCls =
   'w-full min-h-[44px] px-3 rounded-xl bg-bg border border-white/10 text-white text-sm outline-none focus:border-primary';
 const labelCls = 'block text-xs font-semibold text-muted mb-1.5';
-const emptyItem = { name: '', qty: 1, price: '' };
+const emptyService = { name: '', price: '' };
 
 export default function ReceiptGenerator() {
   const [number, setNumber] = useState(genReceiptNumber());
   const [date] = useState(formatDateTime());
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
-  const [items, setItems] = useState([{ ...emptyItem }]);
+  const [services, setServices] = useState([{ ...emptyService }]);
   const [discount, setDiscount] = useState('');
   const [taxRate, setTaxRate] = useState('');
   const [paid, setPaid] = useState('');
   const [notes, setNotes] = useState('');
 
   const totals = useMemo(
-    () => calcTotals(items, Number(discount), Number(taxRate)),
-    [items, discount, taxRate]
+    () => calcServiceTotals(services, Number(discount), Number(taxRate)),
+    [services, discount, taxRate]
   );
   const change = paid !== '' ? Math.max(0, Number(paid) - totals.total) : '';
 
-  const updateItem = (i, f, v) =>
-    setItems((p) => p.map((it, x) => (x === i ? { ...it, [f]: v } : it)));
-  const addItem = () => setItems((p) => [...p, { ...emptyItem }]);
-  const removeItem = (i) => setItems((p) => p.filter((_, x) => x !== i));
+  const updateService = (i, f, v) =>
+    setServices((p) => p.map((s, x) => (x === i ? { ...s, [f]: v } : s)));
+  const addService = () => setServices((p) => [...p, { ...emptyService }]);
+  const removeService = (i) => setServices((p) => p.filter((_, x) => x !== i));
 
   const html = buildReceiptHtml({
     number,
     date,
     customerName,
     customerPhone,
-    items,
+    services,
     discount: Number(discount),
     taxRate: Number(taxRate),
     paid: paid === '' ? null : Number(paid),
@@ -100,35 +100,27 @@ export default function ReceiptGenerator() {
           </div>
 
           <div>
-            <label className={labelCls}>Items</label>
+            <label className={labelCls}>Services</label>
             <div className="space-y-2">
-              {items.map((it, i) => (
+              {services.map((s, i) => (
                 <div key={i} className="flex gap-2">
                   <input
                     className={`${inputCls} flex-1`}
-                    placeholder="Item name"
-                    value={it.name}
-                    onChange={(e) => updateItem(i, 'name', e.target.value)}
+                    placeholder="Service (e.g. Website Design)"
+                    value={s.name}
+                    onChange={(e) => updateService(i, 'name', e.target.value)}
                   />
                   <input
-                    className={`${inputCls} w-16 text-center`}
-                    type="number"
-                    min="1"
-                    placeholder="Qty"
-                    value={it.qty}
-                    onChange={(e) => updateItem(i, 'qty', e.target.value)}
-                  />
-                  <input
-                    className={`${inputCls} w-24 text-right`}
+                    className={`${inputCls} w-28 text-right`}
                     type="number"
                     min="0"
                     step="0.01"
-                    placeholder="0.00"
-                    value={it.price}
-                    onChange={(e) => updateItem(i, 'price', e.target.value)}
+                    placeholder="Price"
+                    value={s.price}
+                    onChange={(e) => updateService(i, 'price', e.target.value)}
                   />
                   <button
-                    onClick={() => removeItem(i)}
+                    onClick={() => removeService(i)}
                     className="w-11 shrink-0 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500/20"
                     title="Remove"
                   >
@@ -138,10 +130,10 @@ export default function ReceiptGenerator() {
               ))}
             </div>
             <button
-              onClick={addItem}
+              onClick={addService}
               className="mt-2 text-xs font-semibold text-primary-light hover:text-white"
             >
-              + Add item
+              + Add service
             </button>
           </div>
 
