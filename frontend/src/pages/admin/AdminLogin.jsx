@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
 export default function AdminLogin() {
-  const { login, demoLogin } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -15,7 +15,7 @@ export default function AdminLogin() {
     setError('');
     setLoading(true);
     try {
-      await login(username.trim(), password);
+      await login(username.trim().toLowerCase(), password);
       navigate('/admin/inbox', { replace: true });
     } catch (err) {
       const msg =
@@ -26,11 +26,6 @@ export default function AdminLogin() {
     } finally {
       setLoading(false);
     }
-  }
-
-  function handleDemo() {
-    demoLogin();
-    navigate('/admin/inbox', { replace: true });
   }
 
   return (
@@ -59,7 +54,7 @@ export default function AdminLogin() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               className="w-full min-h-[48px] px-4 rounded-xl bg-bg border border-white/10 text-white outline-none focus:border-primary"
-              placeholder="admin"
+              placeholder="Enter your username"
               required
             />
           </div>
@@ -92,14 +87,6 @@ export default function AdminLogin() {
             className="w-full min-h-[50px] rounded-xl bg-gradient-to-br from-primary to-primary-dark text-white font-bold hover:-translate-y-0.5 transition disabled:opacity-60"
           >
             {loading ? 'Signing in…' : 'Sign In'}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleDemo}
-            className="w-full mt-3 min-h-[46px] rounded-xl bg-white/5 border border-white/10 text-muted hover:text-white text-sm font-semibold transition"
-          >
-            Preview demo mode (no backend)
           </button>
         </form>
 

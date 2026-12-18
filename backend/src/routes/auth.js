@@ -14,7 +14,8 @@ router.post('/login', async (req, res) => {
   if (!username || !password) {
     return res.status(400).json({ error: 'Username and password required' });
   }
-  const user = await prisma.user.findUnique({ where: { username } });
+  const uname = String(username).trim().toLowerCase();
+  const user = await prisma.user.findUnique({ where: { username: uname } });
   if (!user || !verifyPassword(password, user.password)) {
     return res.status(401).json({ error: 'Invalid credentials' });
   }

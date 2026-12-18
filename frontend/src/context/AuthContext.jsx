@@ -3,24 +3,12 @@ import { api } from '../lib/api';
 
 const AuthContext = createContext(null);
 
-export const DEMO_USER = {
-  id: 'demo',
-  name: 'Demo Admin',
-  username: 'admin',
-  role: 'admin',
-};
-
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const token = localStorage.getItem('effah_token');
-    if (token === 'demo') {
-      setUser(DEMO_USER);
-      setLoading(false);
-      return;
-    }
     if (!token) {
       setLoading(false);
       return;
@@ -44,18 +32,13 @@ export function AuthProvider({ children }) {
     return data.user;
   }, []);
 
-  const demoLogin = useCallback(() => {
-    localStorage.setItem('effah_token', 'demo');
-    setUser(DEMO_USER);
-  }, []);
-
   const logout = useCallback(() => {
     localStorage.removeItem('effah_token');
     setUser(null);
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, demoLogin, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
